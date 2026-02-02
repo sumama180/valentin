@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Queen ❤️</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&family=Pacifico&display=swap" rel="stylesheet">
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-pink: #ff4d6d;
+            --soft-pink: #fff0f3;
+            --deep-red: #c9184a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--soft-pink);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 2s ease;
+        }
+
+        /* Music Button */
+        #music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.8);
+            border: none;
+            border-radius: 50%;
+            padding: 10px;
+            font-size: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Screens */
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .hidden {
+            display: none !important;
+            opacity: 0;
+        }
+
+        /* Main Screen */
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            color: var(--deep-red);
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 20px;
+            position: relative;
+            width: 100%;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        }
+
+        #yes-btn {
+            background-color: var(--primary-pink);
+            color: white;
+        }
+
+        #no-btn {
+            background-color: #666;
+            color: white;
+            position: relative;
+            z-index: 10;
+            transition: all 0.2s ease-out;
+        }
+
+        /* Heart Assembly Animation */
+        #heart-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+
+        .glowing-heart {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: var(--deep-red);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,77,109,0.2) 0%, rgba(255,255,255,0) 70%);
+            animation: pulse 2s infinite;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+
+        /* Letter Styling */
+        .letter-card {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 350px;
+            max-height: 70vh;
+            overflow-y: auto;
+            margin-top: 20px;
+            text-align: left;
+            border: 1px solid var(--soft-pink);
+        }
+
+        .letter-card h2 {
+            font-family: 'Pacifico', cursive;
+            color: var(--primary-pink);
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .letter-card p {
+            line-height: 1.6;
+            font-size: 0.95rem;
+            color: #444;
+            margin-bottom: 15px;
+        }
+
+        #finish-btn {
+            margin-top: 20px;
+            background: var(--deep-red);
+            color: white;
+        }
+
+        /* Final Screen */
+        #final-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            color: white;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+
+        .night-sky {
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%) !important;
+        }
+
+        /* Floating Emojis */
+        .emoji-float {
+            position: absolute;
+            pointer-events: none;
+            animation: floatUp 3s forwards linear;
+            font-size: 24px;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0); opacity: 1; }
+            100% { transform: translateY(-500px) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <button id="music-control">🔇</button>
+    <audio id="bg-music" loop>
+        <!-- Replace this URL with your preferred romantic track -->
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Initial Question Screen -->
+    <div id="screen-1" class="screen">
+        <h1>Will you be my Valentine?</h1>
+        <div class="btn-container">
+            <button id="yes-btn">Yes</button>
+            <button id="no-btn">No</button>
+        </div>
+    </div>
+
+    <!-- Celebration & Letter Screen -->
+    <div id="screen-2" class="screen hidden">
+        <div id="heart-container">
+            <div class="glowing-heart">SYEDA<br>IMAMA<br>SAALAR</div>
+        </div>
+        
+        <div class="letter-card">
+            <h2>Happy Valentine Day</h2>
+            <p>My dearest SYEDA IMAMA SAALAR,</p>
+            <p>I may not have big words or a fancy way of speaking, but my heart knows only you. Even though distance stands between us, my love for you feels close every single day. From morning till night, your name lives in my thoughts and my prayers.</p>
+            <p>I miss you in the quiet moments, under the open sky, and in every little dream I see for my future. I don’t have much to offer, but I promise you my loyalty, my respect, and a love that is true and honest.</p>
+            <p>No matter how far you are, my heart waits only for you.</p>
+            <p>Happy Valentine Day to my future wife IMAMA ‘CHURAIL’ ❤️</p>
+        </div>
+        
+        <button id="finish-btn">Finish</button>
+    </div>
+
+    <!-- Final Sad Screen -->
+    <div id="screen-3" class="screen hidden">
+        <div id="final-text">Miss you Churail 😔💔🥺</div>
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const finishBtn = document.getElementById('finish-btn');
+        const musicBtn = document.getElementById('music-control');
+        const audio = document.getElementById('bg-music');
+        
+        const screen1 = document.getElementById('screen-1');
+        const screen2 = document.getElementById('screen-2');
+        const screen3 = document.getElementById('screen-3');
+
+        let isMusicPlaying = false;
+
+        // --- Music Logic ---
+        function toggleMusic() {
+            if (audio.paused) {
+                audio.play();
+                musicBtn.innerText = "🔊";
+                isMusicPlaying = true;
+            } else {
+                audio.pause();
+                musicBtn.innerText = "🔇";
+                isMusicPlaying = false;
+            }
+        }
+
+        musicBtn.addEventListener('click', toggleMusic);
+
+        // --- No Button Mischief ---
+        const noMessages = ["Are you sure?", "Wrong choice", "Try again 😏", "Nice try", "Think again!"];
+        
+        function moveNoButton() {
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+            
+            const randomMsg = noMessages[Math.floor(Math.random() * noMessages.length)];
+            noBtn.innerText = randomMsg;
+        }
+
+        noBtn.addEventListener('mouseover', moveNoButton);
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveNoButton();
+        });
+
+        // --- Yes Button Action ---
+        yesBtn.addEventListener('click', () => {
+            if (!isMusicPlaying) toggleMusic();
+            
+            // Trigger Confetti
+            const duration = 5 * 1000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+                const particleCount = 50 * (timeLeft / duration);
+                confetti({...defaults, particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 } });
+            }, 250);
+
+            // Floating Emojis
+            for(let i=0; i<15; i++) {
+                setTimeout(createFloatingEmoji, i * 200);
+            }
+
+            // Transition Screen
+            screen1.style.opacity = '0';
+            setTimeout(() => {
+                screen1.classList.add('hidden');
+                screen2.classList.remove('hidden');
+                screen2.style.opacity = '1';
+            }, 1000);
+        });
+
+        function createFloatingEmoji() {
+            const emojis = ['💖','😍','🥰','✨','❤️'];
+            const div = document.createElement('div');
+            div.className = 'emoji-float';
+            div.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            div.style.left = Math.random() * 100 + 'vw';
+            div.style.top = '100vh';
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 3000);
+        }
+
+        // --- Finish Button Action ---
+        finishBtn.addEventListener('click', () => {
+            // Fade screen
+            document.body.classList.add('night-sky');
+            screen2.style.opacity = '0';
+            
+            // Fade Music
+            const fadeAudio = setInterval(() => {
+                if (audio.volume > 0.05) {
+                    audio.volume -= 0.05;
+                } else {
+                    audio.pause();
+                    clearInterval(fadeAudio);
+                }
+            }, 200);
+
+            setTimeout(() => {
+                screen2.classList.add('hidden');
+                screen3.classList.remove('hidden');
+                setTimeout(() => {
+                    document.getElementById('final-text').style.opacity = '1';
+                }, 500);
+            }, 1500);
+
+            // Close/Fade to black finally
+            setTimeout(() => {
+                document.body.style.opacity = '0';
+            }, 7000);
+        });
+    </script>
+</body>
+</html>
